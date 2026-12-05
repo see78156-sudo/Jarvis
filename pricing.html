@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07131f">
+<title>الاشتراكات | Jarvis AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* غيّر الألوان دي بس عشان تطابق تطبيقك */
+  :root {
+    --bg: #07131f;
+    --card: #0b1d2e;
+    --card-selected: #0f2a40;
+    --line: #1d3a52;
+    --text: #e8f1f8;
+    --muted: #8aa4b8;
+    --accent: #2ec4e6;
+    --on-accent: #04202e;
+    --radius: 14px;
+    --font: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
+  body {
+    min-height: 100vh;
+    padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    display: flex; justify-content: center;
+  }
+  .wrap { width: 100%; max-width: 440px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--accent); background: var(--card-selected);
+    display: grid; place-items: center; color: var(--accent);
+  }
+  .close {
+    background: none; border: 0; color: var(--muted); cursor: pointer;
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  }
+  .close:hover { background: var(--card); }
+
+  h1 { font-size: 24px; margin: 0 0 4px; line-height: 1.4; }
+  .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+
+  .plans { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; border: 0; }
+  .plan { position: relative; }
+  .plan input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
+  .plan label {
+    display: block; padding: 14px 16px; border-radius: var(--radius);
+    background: var(--card); border: 1px solid var(--line);
+    transition: border-color .15s, background .15s;
+  }
+  .plan input:checked + label { background: var(--card-selected); border: 2px solid var(--accent); padding: 13px 15px; }
+  .plan input:focus-visible + label { outline: 2px solid var(--text); outline-offset: 3px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .name { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .price { font-size: 17px; font-weight: 700; }
+  .price small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .desc { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .badge {
+    font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 8px;
+    background: var(--accent); color: var(--on-accent);
+  }
+
+  .cta {
+    width: 100%; height: 50px; border: 0; border-radius: 12px; cursor: pointer;
+    background: var(--accent); color: var(--on-accent);
+    font: 700 16px var(--font);
+  }
+  .cta:active { transform: scale(.98); }
+  .cta:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  .cta[disabled] { opacity: .6; cursor: progress; }
+
+  .pay-title { text-align: center; color: var(--muted); font-size: 13px; margin: 20px 0 10px; }
+  .pay { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .pay span {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; padding: 7px 12px; border-radius: 10px;
+    border: 1px solid var(--line); color: #cfe0ec;
+  }
+  .note { text-align: center; font-size: 12px; color: var(--muted); margin: 18px 0 0; min-height: 18px; }
+  .credit { text-align: center; font-size: 12px; color: #6b8499; margin: 10px 0 0; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16h6"/></svg>
+      </div>
+      Jarvis AI
+    </div>
+    <button class="close" type="button" aria-label="إغلاق" onclick="location.href='/'">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+
+  <h1>اختار خطتك</h1>
+  <p class="sub">ذاكر براحتك مع مساعدك الذكي</p>
+
+  <fieldset class="plans">
+    <legend class="sr" style="position:absolute;left:-9999px">الخطط المتاحة</legend>
+
+    <div class="plan">
+      <input type="radio" name="plan" id="p-free" value="free">
+      <label for="p-free">
+        <div class="row"><span class="name">مجاني</span><span class="price">0</span></div>
+        <p class="desc">رسائل محدودة كل يوم</p>
+      </label>
+    </div>
+
+    <div class="plan">
+      <input type="radio" name="plan" id="p-monthly" value="monthly">
+      <label for="p-monthly">
+        <div class="row"><span class="name">شهري</span><span class="price">30 ريال <small>/ شهر</small></span></div>
+        <p class="desc">وصول أوسع لكل الميزات</p>
+      </label>
+    </div>
+
+    <div class="plan">
+      <input type="radio" name="plan" id="p-yearly" value="yearly" checked>
+      <label for="p-yearly">
+        <div class="row"><span class="name">سنوي <span class="badge">الأوفر</span></span><span class="price">120 ريال <small>/ سنة</small></span></div>
+        <p class="desc">يعني 10 ريال بس في الشهر</p>
+      </label>
+    </div>
+  </fieldset>
+
+  <button class="cta" id="cta" type="button">اشترك في الخطة السنوية</button>
+
+  <p class="pay-title">طرق الدفع</p>
+  <div class="pay">
+    <span>فودافون كاش</span>
+    <span>Fawry</span>
+    <span>بطاقة بنكية</span>
+  </div>
+
+  <p class="note" id="note" role="status" aria-live="polite"></p>
+  <p class="credit">تطوير سيف إسلام</p>
+</main>
+
+<script>
+  var LABELS = {
+    free: "ابدأ مجانًا",
+    monthly: "اشترك في الخطة الشهرية",
+    yearly: "اشترك في الخطة السنوية"
+  };
+  var cta = document.getElementById("cta");
+  var note = document.getElementById("note");
+
+  function selectedPlan() {
+    return document.querySelector('input[name="plan"]:checked').value;
+  }
+
+  document.querySelectorAll('input[name="plan"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      cta.textContent = LABELS[selectedPlan()];
+      note.textContent = "";
+    });
+  });
+
+  cta.addEventListener("click", function () {
+    var plan = selectedPlan();
+    try { localStorage.setItem("jplan", plan); } catch (e) {}
+    if (plan === "free") {
+      window.location.href = "/";
+      return;
+    }
+    cta.disabled = true;
+    note.textContent = "الدفع هيتفعّل قريبًا. هنكمّل بالنسخة المجانية دلوقتي.";
+
+    /* TODO: لما تربط الدفع، ابعت الخطة للسيرفر وحوّل المستخدم لصفحة الدفع بدل السطر اللي تحت. */
+    setTimeout(function () {
+      window.location.href = "/";
+    }, 1800);
+  });
+</script>
+</body>
+</html>
