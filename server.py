@@ -287,7 +287,7 @@ class H(BaseHTTPRequestHandler):
         if path == "/robots.txt":
             return self.reply(200, "User-agent: *\nAllow: /\n\nSitemap: " + SITE_URL + "/sitemap.xml\n")
         if path == "/sitemap.xml":
-            urls = "".join("<url><loc>%s%s</loc></url>" % (SITE_URL, p) for p in ("/", "/download", "/pricing")
+            urls = "".join("<url><loc>%s%s</loc></url>" % (SITE_URL, p) for p in ("/", "/download", "/pricing"))
             return self.reply(200, '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>", "application/xml; charset=utf-8")
         gv = re.fullmatch(r"/(google[0-9a-f]{8,40}\.html)", path)      # ملف إثبات ملكية Google Search Console
         if gv and os.path.exists(os.path.join(BASE, gv.group(1))):
