@@ -224,6 +224,8 @@
   #menu { bottom:130%; }
   .crow textarea:focus-visible { outline:none; }
   .vcard label.chk { flex-direction:row; align-items:center; gap:8px; }
+    .pro { display:inline-flex; align-items:center; padding:6px 14px; border-radius:999px; font-weight:800; font-size:14px; color:#032033; text-decoration:none; direction:ltr;
+         background:linear-gradient(135deg,var(--cyan),var(--blue)); box-shadow:0 0 14px #3fd8ff66; }
 </style>
 </head>
 <body>
@@ -263,6 +265,7 @@
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h11"/></svg>
     </button>
     <h1><span class="hj">Jarvis</span> <span class="ha">AI</span></h1>
+    <a href="/pricing" class="pro" aria-label="الاشتراكات">Pro</a>
     <button id="gear" class="ic hbtn" aria-label="إعدادات الصوت">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>
     </button>
@@ -447,7 +450,7 @@ async function submitAuth() {
       if (CFG.requireVerified) {
         await fb("sendOobCode", { requestType: "VERIFY_EMAIL", idToken: j.idToken });
         setMode("login"); amsg("اتبعتلك إيميل تفعيل. افتحه وبعدين سجّل دخول.", true);
-      } else { setTok(j.idToken, j.refreshToken, j.expiresIn); $("pw").value = ""; showApp(); }
+      } else { setTok(j.idToken, j.refreshToken, j.expiresIn); $("pw").value = ""; location.href = "/pricing"; }
     } else {
       const j = await fb("signInWithPassword", { email: email, password: pw, returnSecureToken: true });
       setTok(j.idToken, j.refreshToken, j.expiresIn); $("pw").value = ""; showApp();
