@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://see78156-sudo.github.io/Jarvis/sitemap.xml
