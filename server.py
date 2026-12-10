@@ -321,7 +321,20 @@ class H(BaseHTTPRequestHandler):
         except Exception:
             return self.reply(400, "طلب غير صالح")
         if self.path == "/reset":
-            return self.reply(200, "ok")
+            return self.reply(200, "ok") 
+        if self.path == "/tts":
+            t = str(data.get("text", "")).strip()[:tts.MAX_CHARS]
+            if not t:
+                return self.reply(400, "اكتب نص")
+            blocked = tts.limited(uid or self.client_ip())
+            if blocked:
+                return self.reply(429, blocked)
+            try:
+                wav = tts.synth(client, t)
+            except Exception as e:
+                print("tts error:", e, flush=True)
+                return self.reply(502, "الصوت مش متاح دلوقتي")
+            return self.reply(200, wav, "audio/wav", {"Cache-Control": "no-store"})
         if self.path != "/chat":
             return self.reply(404, "not found")
         text = str(data.get("text", "")).strip()[:MAX_LEN]
