@@ -771,8 +771,8 @@ try { const sv = JSON.parse(lsGet("jvoice") || "{}"); if (sv.v !== 2) { delete s
 function saveVs() { lsSet("jvoice", JSON.stringify(vs)); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let speakId = 0, lvl = 0, bump = 0, drv = null, userTalk = false, lowPower = false;
-function cancelSpeak() { speakId++; try { speechSynthesis.cancel(); } catch (e) {} }
-function speak(text) {
+  let curAudio = null, curDone = null; function cancelSpeak() { speakId++; try { speechSynthesis.cancel(); } catch (e) {} if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } if (curDone) { const d = curDone; curDone = null; d(); } } = null, curDone = null; function cancelSpeak() { speakId++; try { speechSynthesis.cancel(); } catch (e) {} if (let curAudio = null, curDone = null; function cancelSpeak() { speakId++; try { speechSynthesis.cancel(); } catch (e) {} if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } if (curDone) { const d = curDone; curDone = null; d(); } }) { try { let curAudio = null, curDone = null; function cancelSpeak() { speakId++; try { speechSynthesis.cancel(); } catch (e) {} if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } if (curDone) { const d = curDone; curDone = null; d(); } }.pause(); } catch (e) {} let curAudio = null, curDone = null; function cancelSpeak() { speakId++; try { speechSynthesis.cancel(); } catch (e) {} if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } if (curDone) { const d = curDone; curDone = null; d(); } } = null; } if (curDone) { const d = curDone; curDone = null; d(); } }
+  function speakLocal(text) {
   return new Promise(res => {
     if (!("speechSynthesis" in window)) return res();
     const clean = cleanSpeech(text);
@@ -796,7 +796,50 @@ function speak(text) {
 }
 
 /* إعدادات الصوت */
-function fillVoices() {
+async function fetchTts(text) {
+  try {
+    const tk = await getToken();
+    if (tk === null) return null;
+    const r = await fetch("/tts", { method: "POST", headers: authHeaders(), body: JSON.stringify({ text: text }) });
+    if (!r.ok) return null;
+    return URL.createObjectURL(await r.blob());
+  } catch (e) { return null; }
+}
+function playUrl(url) {
+  return new Promise(res => {
+    const a = new Audio(url); curAudio = a;
+    const iv = setInterval(() => { bump = Math.min(0.55, bump + 0.3); }, 180);
+    const done = () => {
+      clearInterval(iv);
+      try { URL.revokeObjectURL(url); } catch (e) {}
+      if (curAudio === a) curAudio = null;
+      if (curDone === done) curDone = null;
+      res();
+    };
+    curDone = done; a.onended = done; a.onerror = done;
+    a.play().catch(done);
+  });
+}
+async function serverSpeak(chunks, my) {
+  let next = fetchTts(chunks[0]), played = false;
+  for (let i = 0; i < chunks.length; i++) {
+    const url = await next;
+    if (i + 1 < chunks.length) next = fetchTts(chunks[i + 1]);
+    if (my !== speakId) { if (url) URL.revokeObjectURL(url); return true; }
+    if (!url) return played;
+    await playUrl(url); played = true;
+    if (my !== speakId) return true;
+  }
+  return true;
+}
+async function speak(text) {
+  const clean = cleanSpeech(text);
+  if (!clean) return;
+  cancelSpeak();
+  const my = speakId;
+  const ok = await serverSpeak(chunkText(clean, 220), my);
+  if (!ok && my === speakId) await speakLocal(text);
+  }function fillVoices() {
   if (!("speechSynthesis" in window)) return;
   const voices = speechSynthesis.getVoices();
   const fill = (sel, prefix, saved) => {
