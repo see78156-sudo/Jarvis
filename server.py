@@ -37,7 +37,7 @@ def needs_search(text):
     return (not SMART_SEARCH) or bool(NEED_SEARCH_RE.search(text or ""))
 SEARCH_MODES = (True, False) if os.environ.get("USE_SEARCH", "1") != "0" else (False,)
 
-client = genai.Client(api_key=KEY)
+client = genai.Client(api_key=KEY, http_options={"api_version": "v1beta"})
 
 # ---------- تسجيل الدخول (Firebase Authentication) ----------
 FIREBASE_PROJECT_ID = os.environ.get("FIREBASE_PROJECT_ID", "").strip()
@@ -330,7 +330,7 @@ class H(BaseHTTPRequestHandler):
             if blocked:
                 return self.reply(429, blocked)
             try:
-                wav = tts.synth(client, t)
+             wav = tts.synth(client, t, data.get("persona"))
             except Exception as e:
                 print("tts error:", e, flush=True)
                 return self.reply(502, "الصوت مش متاح دلوقتي")
