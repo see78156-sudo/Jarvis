@@ -1495,5 +1495,33 @@ if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").c
 })();
 
 </script>
+<script>
+// ترحيب جارفيس: Welcome sir + الساعة + حرارة الرياض
+(() => {
+  let temp = null;
+  const getTemp = () => fetch("https://api.open-meteo.com/v1/forecast?latitude=24.71&longitude=46.68&current=temperature_2m")
+    .then(r => r.json()).then(j => { temp = Math.round(j.current.temperature_2m); show(); }).catch(() => {});
+  const clock = () => new Date().toLocaleTimeString("ar-SA", { timeZone: "Asia/Riyadh", hour: "numeric", minute: "2-digit", hour12: true });
+
+  const info = document.createElement("p");
+  info.style.cssText = "margin:0;color:var(--cyan);font-size:18px";
+  document.querySelector("#hero .hby").before(info);
+  const show = () => { info.textContent = clock() + (temp === null ? "" : " · الرياض " + temp + "°"); };
+  show(); getTemp();
+  setInterval(show, 15000);
+  setInterval(getTemp, 15 * 60000);
+
+  let said = false;
+  document.addEventListener("click", e => {
+    if (said || live || !e.target.closest("#jintro, #hero")) return;
+    said = true;
+    setTimeout(() => {
+      if (live || busy) return;
+      speak("Welcome sir. الساعة الآن " + clock() + (temp === null ? "." : "، ودرجة الحرارة في الخارج " + temp + " درجة مئوية."));
+    }, 1200);
+  }, true);
+})();
+</script>
+
 </body>
 </html>
