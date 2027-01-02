@@ -1517,7 +1517,7 @@ if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").c
     said = true;
     setTimeout(() => {
       if (live || busy) return;
-      speak("Welcome sir. الساعة الآن " + clock() + (temp === null ? "." : "، ودرجة الحرارة في الخارج " + temp + " درجة مئوية."));
+      speak("Welcome sir. The time is " + new Date().toLocaleTimeString("en-US", { timeZone: "Asia/Riyadh", hour: "numeric", minute: "2-digit" }) + (temp === null ? ". " : ", and the temperature outside is " + temp + " degrees Celsius. ") + "كيف يمكنني مساعدتك اليوم سيدي؟");
     }, 1200);
   }, true);
 })();
