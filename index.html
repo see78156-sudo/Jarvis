@@ -1352,5 +1352,82 @@ if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").c
   $("vTest").onclick = () => speak(P[id()].hi);
 })(); 
   </script>
+  <script>
+// صوت الآيفون: مشغّل واحد يتفتح مع أول لمسة
+(() => {
+  const player = new Audio();
+  let open = false;
+  const silent = () => {
+    const b = new Uint8Array(844), v = new DataView(b.buffer);
+    const w = (o, s) => [...s].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+    w(0, "RIFF"); v.setUint32(4, 836, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true);
+    v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    w(36, "data"); v.setUint32(40, 800, true); b.fill(128, 44);
+    return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+  };
+  const unlock = () => {
+    if (open) return;
+    open = true;
+    player.src = silent();
+    player.play().catch(e => { if (e.name === "NotAllowedError") open = false; });
+    try { speechSynthesis.speak(new SpeechSynthesisUtterance("")); } catch (e) {}
+  };
+  document.addEventListener("click", unlock, true);
+  playUrl = url => new Promise(res => {
+    curAudio = player;
+    const iv = setInterval(() => { bump = Math.min(0.55, bump + 0.3); }, 180);
+    const done = () => {
+      clearInterval(iv); URL.revokeObjectURL(url);
+      player.onended = player.onerror = null;
+      if (curDone === done) { curDone = null; curAudio = null; }
+      res();
+    };
+    curDone = done; player.onended = done; player.onerror = done;
+    player.src = url;
+    player.play().catch(() => { note("دوس على الشاشة مرة عشان الصوت يشتغل."); done(); });
+  });
+})();
+
+// أوامر جارفيس: خرايط وطريق ويوتيوب
+(() => {
+  const yt = "https://www.youtube.com", mp = "https://www.google.com/maps";
+  function parse(text) {
+    const x = text.trim().replace(/^(يا\s+)?جارفي?س[\s،,.:]*/, "").replace(/[.؟?!]+$/, "");
+    // الطريق من مكانك الحالي (خرايط جوجل بتحدده بنفسها)
+    let m = x.match(/^(?:وديني(?:\s+(?:على|إلى|الى))?|(?:كيف|ازاي|إزاي)\s+(?:أروح|اروح)|(?:اعمل|حدد|وريني|افتح|هات)(?:\s+(?:لي|لى))?\s+(?=(?:ال)?موقع\s|طريق\s))\s*(.+)$/);
+    if (m) {
+      const d = m[1].replace(/^(?:ال)?موقع\s+/, "")
+        .replace(/[\s،,]*(?:و\s*(?:وصف|اوصف|أوصف|شوف|قول|يقول)|كم دقيقة|من موقعي).*$/, "")
+        .replace(/\s+(?:فين|وين)$/, "").trim();
+      if (d) return { say: "بفتح لك الطريق من مكانك", url: mp + "/dir/?api=1&travelmode=driving&destination=" + encodeURIComponent(d) };
+    }
+    m = x.match(/^(?:(?:افتح|وريني)(?:\s+(?:لي|لى))?\s+(?:ال)?(?:خريطة|خريطه|خرايط|خرائط)|وديني|حدد(?:\s+(?:لي|لى))?(?=\s+(?:موقع|مكان)))(?=\s|$)(.*)$/);
+    if (m) {
+      const q = m[1].trim().replace(/^(?:و\s*)?(?:(?:حدد|وريني|هات)\s*)?(?:(?:لي|لى)\s+)?(?:(?:موقع|مكان|على|عن)\s+)?/, "");
+      return { say: "بفتح لك الخريطة", url: q ? mp + "/search/?api=1&query=" + encodeURIComponent(q) : mp };
+    }
+    m = x.match(/^(?:افتح|شغل|شغّل|هات|وريني)(?:\s+(?:لي|لى))?\s+(?:(?:على\s+)?(?:ال)?يوتيوب|فيديو)(?=\s|$)(.*)$/);
+    const q = m ? m[1].trim().replace(/^(?:(?:على|عن|فيديو)\s+)+/, "") : (/^طريقة\s/.test(x) ? x : null);
+    if (q === null) return null;
+    return { say: "بفتح لك يوتيوب", url: q ? yt + "/results?search_query=" + encodeURIComponent(q) : yt };
+  }
+  const realSend = send;
+  send = async () => {
+    const text = t.value.trim(), cmd = !busy && !atts.length && parse(text);
+    if (!cmd) return realSend();
+    t.value = ""; fit(); upd();
+    $("main").classList.remove("blank");
+    add("me", text);
+    const a = document.createElement("a");
+    a.href = cmd.url; a.textContent = " اضغط هنا لو ما فتحش";
+    a.style.color = "var(--cyan)";
+    add("ai", cmd.say + ".").appendChild(a);
+    if (live) { await speak(cmd.say); endLive(); }
+    location.href = cmd.url;
+  };
+  goBtn.onclick = () => send();
+})();
+</script>
 </body>
 </html>
